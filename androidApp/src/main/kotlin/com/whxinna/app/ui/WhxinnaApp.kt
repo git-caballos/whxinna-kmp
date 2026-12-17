@@ -420,8 +420,6 @@ private fun ProjectSwitcherSheet(
                                     text = project.name.ifBlank { "项目 #${project.id}" },
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 val subtitle = listOf(project.areaName, project.address)
                                     .filter { it.isNotBlank() }
