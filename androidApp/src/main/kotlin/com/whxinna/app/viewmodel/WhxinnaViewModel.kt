@@ -1255,8 +1255,6 @@ class WhxinnaViewModel(
         val state = _uiState.value
         val staffId = state.session?.userInfo?.effectiveStaffId.orEmpty()
         val bleTarget = device.bleMac.ifBlank { device.bleName }
-        val payChannelCode = resolveSelectedPayChannelCode(state)
-        val cardNo = state.selectedCardNo.trim()
 
         appendProcessLog("1/5 正在连接蓝牙花洒 ($bleTarget)...")
         val connected = bleManager.connect(bleTarget)
@@ -1287,14 +1285,14 @@ class WhxinnaViewModel(
         }
 
         appendProcessLog("4/5 正在创建洗浴订单并获取开阀指令...")
+        // 对齐原厂 H5 `E()`：BLE 洗浴下单仅传 isn/device_id/net_type/oauth_type/staff_id，
+        // 不传 type/pay_channel/card_no；支付通道由服务端按账号绑定默认下发。
         val params = buildMap<String, Any?> {
             put("device_id", device.deviceId)
             put("staff_id", staffId)
             put("net_type", 4)
-            put("type", "bath")
+            put("oauth_type", "app")
             if (isn.isNotBlank()) put("isn", isn)
-            if (payChannelCode.isNotBlank()) put("pay_channel", payChannelCode)
-            if (cardNo.isNotBlank()) put("card_no", cardNo)
         }
         val order = repository.createConsumeOrder(params)
 

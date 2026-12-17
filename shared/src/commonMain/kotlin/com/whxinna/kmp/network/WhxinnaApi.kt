@@ -882,8 +882,8 @@ class WhxinnaApi(
         mac: String = "",
         extraParams: Map<String, Any?> = emptyMap()
     ): BleHandshakeResult {
+        // 原厂 H5 握手指令仅传 device_id，不传 mac
         val params = linkedMapOf<String, Any?>("device_id" to deviceId)
-        if (mac.isNotBlank()) params["mac"] = mac
         params.putAll(extraParams)
         val data = requestProject("/webapi/v1/device/ble/create_hand_shake_cmd", params)
         val obj = data as? JsonObject
@@ -901,7 +901,7 @@ class WhxinnaApi(
     ): JsonElement {
         val params = linkedMapOf<String, Any?>(
             "device_id" to deviceId,
-            "response" to responseHex
+            "hex" to responseHex
         )
         params.putAll(extraParams)
         return requestProject("/webapi/v1/device/ble/heart_shark_response", params)
@@ -916,7 +916,7 @@ class WhxinnaApi(
         val params = linkedMapOf<String, Any?>(
             "order_id" to orderId,
             "device_id" to deviceId,
-            "response" to responseHex
+            "hex" to responseHex
         )
         params.putAll(extraParams)
         val data = requestProject("/webapi/v1/consume/ble/start_consume_response", params)
@@ -934,10 +934,8 @@ class WhxinnaApi(
         deviceId: String,
         extraParams: Map<String, Any?> = emptyMap()
     ): BleHandshakeResult {
-        val params = linkedMapOf<String, Any?>(
-            "order_id" to orderId,
-            "device_id" to deviceId
-        )
+        // 原厂 H5 结束指令仅传 device_id + isn，不传 order_id
+        val params = linkedMapOf<String, Any?>("device_id" to deviceId)
         params.putAll(extraParams)
         val data = requestProject("/webapi/v1/consume/ble/create_end_consume_cmd", params)
         val obj = data as? JsonObject
@@ -955,9 +953,8 @@ class WhxinnaApi(
         extraParams: Map<String, Any?> = emptyMap()
     ): ConsumeOrder {
         val params = linkedMapOf<String, Any?>(
-            "order_id" to orderId,
             "device_id" to deviceId,
-            "response" to responseHex
+            "hex" to responseHex
         )
         params.putAll(extraParams)
         val data = requestProject("/webapi/v1/consume/ble/end_consume_response", params)
@@ -1256,7 +1253,7 @@ class WhxinnaApi(
             createTime = createdAt,
             endTime = obj.str("end_time", "end_at"),
             processLog = obj.str("process_log"),
-            bleStartCmd = obj.str("ble_start_cmd", "cmd", "start_cmd"),
+            bleStartCmd = obj.str("app_bytes", "ble_start_cmd", "cmd", "start_cmd"),
             bleMac = obj.str("ble_mac", "mac"),
             buildingName = obj.str("building_name"),
             floorName = obj.str("floor_name"),
